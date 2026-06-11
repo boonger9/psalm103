@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#20272f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="송축 암기">
+<title>시편 103편 설교 암기 트래커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20272f; --ink-soft:#3a424c; --paper:#f7f3ea; --paper-2:#fffdf8;
+    --gold:#b07d2e; --gold-soft:#d8b46a; --gold-bg:#f3e7cb;
+    --sage:#4f7a57; --sage-bg:#e3ede2; --muted:#7b756a; --line:#e3dccb;
+    --shadow:0 1px 2px rgba(32,39,47,.06), 0 8px 24px rgba(32,39,47,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",sans-serif; color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% -10%, #fbf7ee 0%, var(--paper) 55%, #f1ead9 100%);
+    min-height:100vh; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:22px 16px 90px}
+  .serif{font-family:"Noto Serif KR",serif}
+
+  /* Header */
+  header{margin-bottom:18px}
+  .eyebrow{font-size:12px; letter-spacing:.22em; color:var(--gold); font-weight:700; text-transform:uppercase}
+  h1{font-family:"Noto Serif KR",serif; font-weight:700; font-size:27px; margin:6px 0 2px; line-height:1.3}
+  .verse-key{font-family:"Noto Serif KR",serif; color:var(--ink-soft); font-size:15px; margin:0}
+  .verse-key b{color:var(--gold)}
+
+  /* Progress */
+  .prog-card{
+    margin-top:16px; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); display:flex;
+    align-items:center; gap:16px;
+  }
+  .ring{position:relative; width:64px; height:64px; flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:16px; color:var(--ink)}
+  .prog-meta{flex:1}
+  .prog-meta .big{font-family:"Noto Serif KR",serif; font-weight:600; font-size:16px}
+  .prog-meta .sub{font-size:13px; color:var(--muted)}
+  .reset-btn{background:none; border:1px solid var(--line); color:var(--muted);
+    border-radius:9px; padding:7px 12px; font-size:12.5px; cursor:pointer; font-family:inherit}
+  .reset-btn:hover{border-color:var(--gold-soft); color:var(--gold)}
+
+  /* Tabs */
+  .tabs{display:flex; gap:6px; margin:20px 0 4px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none; border:1px solid var(--line); background:var(--paper-2); color:var(--ink-soft);
+    border-radius:999px; padding:8px 15px; font-size:13.5px; font-weight:500; cursor:pointer;
+    font-family:inherit; white-space:nowrap; transition:.15s}
+  .tab:hover{border-color:var(--gold-soft)}
+  .tab.active{background:var(--ink); color:#f7f3ea; border-color:var(--ink)}
+  .tab .n{opacity:.55; font-size:11px; margin-right:5px; font-weight:700}
+
+  .panel{display:none; animation:fade .25s ease}
+  .panel.show{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.panel.show{animation:none}}
+
+  .panel-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    margin:18px 2px 12px; flex-wrap:wrap}
+  .panel-head h2{font-family:"Noto Serif KR",serif; font-size:19px; font-weight:600; margin:0}
+  .panel-head .hint{font-size:12.5px; color:var(--muted)}
+
+  .mode-toggle{display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft);
+    cursor:pointer; user-select:none; border:1px solid var(--line); background:var(--paper-2);
+    padding:6px 11px; border-radius:999px}
+  .mode-toggle input{display:none}
+  .mode-toggle .dot{width:30px; height:17px; border-radius:999px; background:#ddd5c4; position:relative; transition:.18s}
+  .mode-toggle .dot::after{content:""; position:absolute; top:2px; left:2px; width:13px; height:13px;
+    border-radius:50%; background:#fff; transition:.18s}
+  .mode-toggle input:checked + .dot{background:var(--gold)}
+  .mode-toggle input:checked + .dot::after{transform:translateX(13px)}
+
+  /* Section divider chips */
+  .sect-row{display:flex; align-items:center; gap:9px; margin:18px 2px 9px}
+  .sect-chip{font-size:11.5px; font-weight:700; letter-spacing:.06em; color:var(--gold);
+    background:var(--gold-bg); padding:3px 10px; border-radius:6px}
+  .sect-row .ln{flex:1; height:1px; background:var(--line)}
+
+  /* Hook cards */
+  .hook{display:flex; gap:13px; align-items:flex-start; background:var(--paper-2);
+    border:1px solid var(--line); border-radius:14px; padding:14px 15px; margin-bottom:10px;
+    box-shadow:var(--shadow); cursor:pointer; position:relative; transition:.15s}
+  .hook:hover{border-color:var(--gold-soft)}
+  .hook.done{background:var(--sage-bg); border-color:#cde0cd}
+  .hook .icon{font-size:24px; flex:none; width:40px; height:40px; display:flex; align-items:center;
+    justify-content:center; background:var(--gold-bg); border-radius:11px; line-height:1}
+  .hook.done .icon{background:#cfe2cf}
+  .hook .body{flex:1; min-width:0}
+  .hook .num{font-size:11px; font-weight:700; color:var(--gold); letter-spacing:.05em}
+  .hook.done .num{color:var(--sage)}
+  .hook .title{font-family:"Noto Serif KR",serif; font-weight:600; font-size:16px; margin:1px 0 3px}
+  .hook .desc{font-size:13.5px; color:var(--ink-soft)}
+  .hook .vtag{display:inline-block; margin-top:6px; font-size:12px; color:var(--gold);
+    border:1px solid var(--gold-soft); border-radius:6px; padding:1px 8px; font-weight:500}
+  .hook .check{position:absolute; top:13px; right:14px; width:21px; height:21px; border-radius:50%;
+    border:1.6px solid #d2cab8; display:flex; align-items:center; justify-content:center;
+    font-size:13px; color:transparent; flex:none}
+  .hook.done .check{background:var(--sage); border-color:var(--sage); color:#fff}
+
+  /* Test mode hides desc/title/verse */
+  body.testmode .hook .title,
+  body.testmode .hook .desc,
+  body.testmode .hook .vtag{filter:blur(6px); transition:.15s}
+  body.testmode .hook.revealed .title,
+  body.testmode .hook.revealed .desc,
+  body.testmode .hook.revealed .vtag{filter:none}
+  body.testmode .hook::before{content:"눌러서 떠올리기"; position:absolute; right:42px; top:16px;
+    font-size:11px; color:var(--muted)}
+  body.testmode .hook.revealed::before{content:""}
+
+  .closing{margin-top:6px; text-align:center; background:var(--ink); color:#f3e7cb;
+    border-radius:14px; padding:16px; font-family:"Noto Serif KR",serif; font-size:18px; font-weight:600}
+  .closing small{display:block; font-family:"Noto Sans KR"; font-weight:400; font-size:12.5px;
+    color:#c9bfa6; margin-top:4px}
+
+  /* Verse cards */
+  .verse{background:var(--paper-2); border:1px solid var(--line); border-radius:14px;
+    padding:14px 15px; margin-bottom:10px; box-shadow:var(--shadow)}
+  .verse.done{background:var(--sage-bg); border-color:#cde0cd}
+  .verse .vhead{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .verse .ref{font-family:"Noto Serif KR",serif; font-weight:600; color:var(--gold); font-size:15px}
+  .verse.done .ref{color:var(--sage)}
+  .verse .vbtns{display:flex; gap:7px}
+  .vbtn{border:1px solid var(--line); background:var(--paper); color:var(--ink-soft); cursor:pointer;
+    border-radius:8px; padding:5px 11px; font-size:12.5px; font-family:inherit}
+  .vbtn:hover{border-color:var(--gold-soft); color:var(--gold)}
+  .vbtn.on{background:var(--sage); color:#fff; border-color:var(--sage)}
+  .verse .vtext{margin-top:10px; font-size:15px; line-height:1.85; color:var(--ink);
+    font-family:"Noto Serif KR",serif; transition:.15s}
+  .verse.hidden-text .vtext{filter:blur(7px); user-select:none}
+
+  /* Transition bridges */
+  .bridge{background:var(--paper-2); border:1px solid var(--line); border-left:3px solid var(--gold);
+    border-radius:0 12px 12px 0; padding:13px 16px; margin-bottom:10px; box-shadow:var(--shadow); cursor:pointer}
+  .bridge.done{border-left-color:var(--sage); background:var(--sage-bg)}
+  .bridge .from{font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--gold)}
+  .bridge.done .from{color:var(--sage)}
+  .bridge .q{font-family:"Noto Serif KR",serif; font-size:15.5px; margin-top:4px; color:var(--ink)}
+
+  /* Rehearsal */
+  .kw-card{background:var(--ink); color:#f3e7cb; border-radius:14px; padding:16px 17px; margin-bottom:11px;
+    box-shadow:var(--shadow); cursor:pointer}
+  .kw-card.done{outline:2px solid var(--gold-soft)}
+  .kw-card .kw-sect{font-size:12px; letter-spacing:.14em; color:var(--gold-soft); font-weight:700; text-transform:uppercase}
+  .kw-card .kw-line{font-family:"Noto Serif KR",serif; font-size:16.5px; margin-top:7px; line-height:1.6}
+  body.testmode .kw-card .kw-line{filter:blur(6px)}
+  body.testmode .kw-card.revealed .kw-line{filter:none}
+
+  .timer-box{display:flex; align-items:center; gap:14px; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; margin:16px 0; box-shadow:var(--shadow)}
+  .timer-time{font-family:"Noto Serif KR",serif; font-size:30px; font-weight:600; font-variant-numeric:tabular-nums; min-width:108px}
+  .timer-btns{display:flex; gap:8px; flex-wrap:wrap}
+  .tbtn{border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer;
+    border-radius:9px; padding:8px 15px; font-size:13.5px; font-family:inherit; font-weight:500}
+  .tbtn.primary{background:var(--gold); color:#fff; border-color:var(--gold)}
+  .tbtn:hover{filter:brightness(.97)}
+  .best{font-size:12.5px; color:var(--muted); margin-left:auto}
+
+  .check-list{background:var(--paper-2); border:1px solid var(--line); border-radius:14px; padding:8px 6px; box-shadow:var(--shadow)}
+  .cl-item{display:flex; align-items:center; gap:11px; padding:10px 12px; cursor:pointer; border-radius:9px}
+  .cl-item:hover{background:var(--paper)}
+  .cl-box{width:20px; height:20px; border-radius:6px; border:1.6px solid #d2cab8; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:transparent}
+  .cl-item.done .cl-box{background:var(--sage); border-color:var(--sage); color:#fff}
+  .cl-item .cl-text{font-size:14.5px}
+  .cl-item.done .cl-text{color:var(--muted); text-decoration:line-through}
+
+  .note{font-size:12.5px; color:var(--muted); margin-top:18px; text-align:center; line-height:1.7}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  body{-webkit-tap-highlight-color:rgba(176,125,46,.18); touch-action:manipulation}
+  @media (max-width:600px){
+    .wrap{padding:16px 13px max(80px,env(safe-area-inset-bottom))}
+    h1{font-size:23px}
+    .tabs{position:sticky; top:0; z-index:30; background:var(--paper);
+      padding:10px 0 7px; margin:12px 0 0; box-shadow:0 8px 12px -10px rgba(32,39,47,.18)}
+    .hook .title{font-size:15px}
+    .hook .desc{font-size:13px}
+    .verse .vtext{font-size:14.5px}
+    .timer-time{font-size:26px; min-width:92px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">오후 집중 암기 · 살아있는 설교</div>
+    <h1 class="serif">시편 103편 — 내 영혼아 여호와를 송축하라</h1>
+    <p class="verse-key"><b>본문</b> 시 103:2 · <b>이미지</b> 우울한 라디오를 끄고, 내 영혼에게 명령하라</p>
+
+    <div class="prog-card">
+      <div class="ring">
+        <svg width="64" height="64">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#e7e0cf" stroke-width="6"/>
+          <circle id="ringFill" cx="32" cy="32" r="27" fill="none" stroke="#b07d2e" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+        </svg>
+        <div class="pct"><span id="pctNum">0</span>%</div>
+      </div>
+      <div class="prog-meta">
+        <div class="big" id="progBig">시작해 볼까요</div>
+        <div class="sub" id="progSub">갈고리 · 구절 · 다리 · 키워드 / 총 28개 항목</div>
+      </div>
+      <button class="reset-btn" id="resetBtn">초기화</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="hooks"><span class="n">2</span>갈고리 11</button>
+    <button class="tab" data-tab="verses"><span class="n">3</span>성경 구절</button>
+    <button class="tab" data-tab="bridges"><span class="n">4</span>전환 다리</button>
+    <button class="tab" data-tab="rehearse"><span class="n">5</span>통리허설</button>
+  </nav>
+
+  <!-- HOOKS -->
+  <section class="panel show" id="panel-hooks">
+    <div class="panel-head">
+      <h2 class="serif">기억 갈고리 사슬</h2>
+      <label class="mode-toggle"><input type="checkbox" id="hookTest"><span class="dot"></span>테스트 모드</label>
+    </div>
+    <p class="panel-head hint" style="margin-top:-6px">카드를 누르면 ‘외움’ 표시. 테스트 모드에선 내용이 가려지고, 카드를 눌러 떠올린 뒤 확인합니다.</p>
+    <div id="hookList"></div>
+    <div class="closing serif">“내 영혼아 여호와를 송축하라!”<small>출발점(1절)으로 돌아가 닫기 — 인클루지오 완성</small></div>
+  </section>
+
+  <!-- VERSES -->
+  <section class="panel" id="panel-verses">
+    <div class="panel-head">
+      <h2 class="serif">성경 구절 암송</h2>
+      <button class="vbtn" id="hideAll">전체 가리기</button>
+    </div>
+    <p class="panel-head hint" style="margin-top:-6px">‘가리기’로 본문을 숨기고 입으로 외운 뒤, ‘펴기’로 맞춰 보세요. ‘외움’을 누르면 진도에 반영됩니다.</p>
+    <div id="verseList"></div>
+  </section>
+
+  <!-- BRIDGES -->
+  <section class="panel" id="panel-bridges">
+    <div class="panel-head">
+      <h2 class="serif">전환 다리 — 단락 연결 질문</h2>
+    </div>
+    <p class="panel-head hint" style="margin-top:-6px">이 질문들만 외우면 단락 사이가 끊기지 않습니다. 누르면 ‘외움’ 표시됩니다.</p>
+    <div id="bridgeList"></div>
+  </section>
+
+  <!-- REHEARSE -->
+  <section class="panel" id="panel-rehearse">
+    <div class="panel-head">
+      <h2 class="serif">통리허설</h2>
+      <label class="mode-toggle"><input type="checkbox" id="kwTest"><span class="dot"></span>테스트 모드</label>
+    </div>
+    <div class="timer-box">
+      <div class="timer-time" id="timer">00:00</div>
+      <div class="timer-btns">
+        <button class="tbtn primary" id="tStart">시작</button>
+        <button class="tbtn" id="tReset">리셋</button>
+      </div>
+      <span class="best" id="bestTime">최고 기록 —</span>
+    </div>
+    <p class="panel-head hint" style="margin-top:-2px">키워드 카드만 보고 소리 내어 설교하세요. 막히면 멈추지 말고 다음 카드로 점프합니다.</p>
+    <div id="kwList"></div>
+    <h2 class="serif" style="font-size:17px; margin:22px 2px 10px">마무리 체크리스트</h2>
+    <div class="check-list" id="finalList"></div>
+  </section>
+
+  <p class="note">진도는 이 기기에 자동 저장됩니다 · 강단에 서기 전 ‘테스트 모드’로 한 번만 더 돌려 보세요</p>
+</div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const hooks = [
+  {n:1, sect:"서론", icon:"📻", title:"우울한 라디오를 켠다", desc:"의사 출신 목사 로이드-존스 『영적 침체』. 라디오 = 마음의 부정적 소리를 ‘듣고만’ 있는 것", v:"시 103:2"},
+  {n:2, sect:"서론", icon:"🗣️", title:"영혼에게 호통친다", desc:"듣지 말고 ‘내가’ 명령하라. “내 영혼아 어찌하여 낙심하며…”", v:"시 42:11"},
+  {n:3, sect:"서론", icon:"🙇", title:"무릎을 꿇는다", desc:"송축(Barak)=무릎을 굽히다. 기분 아닌 의지로 드리는 찬양", v:""},
+  {n:4, sect:"본론", icon:"🔁", title:"처음과 끝을 같은 띠로 감싼다", desc:"인클루지오. 1절=22절. 우리는 은혜를 잊는 ‘망각의 명수’", v:"시 103:1·22"},
+  {n:5, sect:"본론", icon:"3️⃣", title:"세 군데가 무너진다", desc:"죄(관계)·병(몸)·죽음(존재). 다윗이 무너진 자리에서의 구원 목록", v:"시 103:3–5"},
+  {n:6, sect:"본론", icon:"👑", title:"가시관과 영광의 관을 맞바꾼다", desc:"위대한 교환. 주님은 저주의 가시관을, 우리에겐 인자와 긍휼의 관을", v:"시 103:4"},
+  {n:7, sect:"적용", icon:"🚪", title:"두 갈래 감옥에 갇힌다", desc:"진짜 문제 = 불신앙. (1)자기비하 “나는 안 돼” (2)자기증명 “더 잘하면”", v:"롬 5:8"},
+  {n:8, sect:"적용", icon:"😔", title:"죽상으로 기도방 앞에 선다", desc:"간증①. 하나님을 사랑의 아버지가 아닌 ‘냉혹한 채권자’로 취급한 습관", v:""},
+  {n:9, sect:"적용", icon:"👃", title:"코가 긴 하나님을 본다", desc:"노하기를 더디 하심 = ‘코가 길다’. 실패보다 인내가 길다 → 십자가에서 확증", v:"시 103:8 / 롬 5:8"},
+  {n:10, sect:"적용", icon:"🌾", title:"사막 바람에 꽃이 진다", desc:"회개→채움→기쁨. 인생은 풀·들꽃처럼 연약하나 사랑은 영원부터 영원까지", v:"시 103:15–17"},
+  {n:11, sect:"결론", icon:"⚰️", title:"임종의 자리, 두 팔 벌린 주님", desc:"간증②. 파멸에서 속량. 죽음이 아니라 부활의 약속을 목격", v:""}
+];
+
+const verses = [
+  {ref:"시 103:2", text:"내 영혼아 여호와를 송축하며 그의 모든 은택을 잊지 말지어다"},
+  {ref:"시 42:11", text:"내 영혼아 네가 어찌하여 낙심하며 어찌하여 내 속에서 불안해 하는가 너는 하나님께 소망을 두라 나는 그가 나타나 도우심으로 말미암아 내 하나님을 여전히 찬송하리로다"},
+  {ref:"시 103:1", text:"내 영혼아 여호와를 송축하라 내 속에 있는 것들아 다 그의 거룩한 이름을 송축하라"},
+  {ref:"시 103:3–5", text:"그가 네 모든 죄악을 사하시며 네 모든 병을 고치시며 / 네 생명을 파멸에서 속량하시고 인자와 긍휼로 관을 씌우시며 / 좋은 것으로 네 소원을 만족하게 하사 네 청춘을 독수리 같이 새롭게 하시는도다"},
+  {ref:"시 103:8", text:"여호와는 긍휼이 많으시고 은혜로우시며 노하기를 더디 하시고 인자하심이 풍부하시도다"},
+  {ref:"롬 5:8", text:"우리가 아직 죄인 되었을 때에 그리스도께서 우리를 위하여 죽으심으로 하나님께서 우리에 대한 자기의 사랑을 확증하셨느니라"},
+  {ref:"시 103:17", text:"여호와의 인자하심은 자기를 경외하는 자에게 영원부터 영원까지 이르며 그의 의는 자손의 자손에게 이르리니"},
+  {ref:"시 103:22", text:"여호와의 지으심을 받고 그가 다스리시는 모든 곳에 있는 너희여 여호와를 송축하라 내 영혼아 여호와를 송축하라"}
+];
+
+const bridges = [
+  {from:"서론 → 본론", q:"다윗은 무엇을 믿었기에 이렇게 당당히 자기 영혼에게 명령할 수 있었을까?"},
+  {from:"본론(구원) → 그리스도", q:"이 모든 것(죄 사함·치유·구원)이 실제로 어떻게 가능해졌습니까?"},
+  {from:"본론 → 적용", q:"그런데 왜 우리는 이 사랑을 받고 살면서도 찬양이 나오지 않을까?"},
+  {from:"적용(문제) → 해답", q:"다윗은 이 자리에서 어떻게 했습니까? 더 노력한 게 아니라 — 기억했습니다."},
+  {from:"적용 → 결론", q:"죽음마저 삼킨 이 거대한 사랑이 기다린다면, 우울한 라디오에 끌려다닐 이유가 무엇입니까?"}
+];
+
+const keywords = [
+  {sect:"서론", line:"라디오 → 명령(시 42:11) → 무릎(Barak)"},
+  {sect:"본론", line:"인클루지오(1·22) → 죄·병·죽음(3–5) → 가시관 ↔ 관(4)"},
+  {sect:"적용", line:"불신앙(비하/증명) → 간증① → 코 긴 하나님(8·롬5:8) → 꽃(15–17) → 간증②"},
+  {sect:"결론", line:"찬양 = 기억 → “내 영혼아 여호와를 송축하라”"}
+];
+
+const finalItems = [
+  "원고 없이 4단어(라디오·기억·불신앙·송축)로 시작·끝을 말했다",
+  "갈고리 11장면을 순서대로 막힘 없이 떠올렸다",
+  "핵심 구절 8개를 장면과 함께 암송했다",
+  "단락 전환 질문 5개로 자연스럽게 넘어갔다",
+  "간증 두 개를 감정선까지 살려 말했다",
+  "한 번 통째로 녹음하고 들어 봤다"
+];
+
+/* ---------- 저장소 (localStorage → 메모리 폴백) ---------- */
+const KEY = "psalm103-tracker-v1";
+let mem = {};
+function load(){
+  try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : {}; }
+  catch(e){ return mem; }
+}
+function save(s){
+  try{ localStorage.setItem(KEY, JSON.stringify(s)); }
+  catch(e){ mem = s; }
+}
+let state = load();
+state.hooks ||= {}; state.verses ||= {}; state.bridges ||= {};
+state.kw ||= {}; state.final ||= {}; state.best ||= null;
+
+/* ---------- 렌더 ---------- */
+const $ = s => document.querySelector(s);
+
+function renderHooks(){
+  const box = $("#hookList"); box.innerHTML = "";
+  let lastSect = "";
+  hooks.forEach(h=>{
+    if(h.sect !== lastSect){
+      lastSect = h.sect;
+      const r = document.createElement("div"); r.className="sect-row";
+      r.innerHTML = `<span class="sect-chip">${h.sect}</span><span class="ln"></span>`;
+      box.appendChild(r);
+    }
+    const done = !!state.hooks[h.n];
+    const el = document.createElement("div");
+    el.className = "hook" + (done?" done":"");
+    el.tabIndex = 0;
+    el.innerHTML = `
+      <div class="icon">${h.icon}</div>
+      <div class="body">
+        <div class="num">갈고리 ${h.n}</div>
+        <div class="title">${h.title}</div>
+        <div class="desc">${h.desc}</div>
+        ${h.v?`<span class="vtag">${h.v}</span>`:""}
+      </div>
+      <div class="check">✓</div>`;
+    const act = ()=>{
+      if(document.body.classList.contains("testmode") && !el.classList.contains("revealed")){
+        el.classList.add("revealed"); return;
+      }
+      state.hooks[h.n] = !state.hooks[h.n]; save(state); renderHooks(); updateProgress();
+    };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); act();} });
+    box.appendChild(el);
+  });
+}
+
+function renderVerses(){
+  const box = $("#verseList"); box.innerHTML="";
+  verses.forEach((vrs,i)=>{
+    const done = !!state.verses[i];
+    const el = document.createElement("div");
+    el.className = "verse" + (done?" done":"");
+    el.innerHTML = `
+      <div class="vhead">
+        <span class="ref">${vrs.ref}</span>
+        <div class="vbtns">
+          <button class="vbtn toggle">가리기</button>
+          <button class="vbtn mark${done?" on":""}">${done?"외움 ✓":"외움"}</button>
+        </div>
+      </div>
+      <div class="vtext">${vrs.text}</div>`;
+    el.querySelector(".toggle").addEventListener("click", function(){
+      el.classList.toggle("hidden-text");
+      this.textContent = el.classList.contains("hidden-text") ? "펴기" : "가리기";
+    });
+    el.querySelector(".mark").addEventListener("click", ()=>{
+      state.verses[i] = !state.verses[i]; save(state); renderVerses(); updateProgress();
+    });
+    box.appendChild(el);
+  });
+}
+
+function renderBridges(){
+  const box = $("#bridgeList"); box.innerHTML="";
+  bridges.forEach((b,i)=>{
+    const done = !!state.bridges[i];
+    const el = document.createElement("div");
+    el.className = "bridge" + (done?" done":"");
+    el.tabIndex = 0;
+    el.innerHTML = `<div class="from">${b.from}</div><div class="q">${b.q}</div>`;
+    const act = ()=>{ state.bridges[i]=!state.bridges[i]; save(state); renderBridges(); updateProgress(); };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); act();} });
+    box.appendChild(el);
+  });
+}
+
+function renderKw(){
+  const box = $("#kwList"); box.innerHTML="";
+  keywords.forEach((k,i)=>{
+    const done = !!state.kw[i];
+    const el = document.createElement("div");
+    el.className = "kw-card" + (done?" done":"");
+    el.tabIndex = 0;
+    el.innerHTML = `<div class="kw-sect">${k.sect}</div><div class="kw-line">${k.line}</div>`;
+    const act = ()=>{
+      if(document.body.classList.contains("testmode") && !el.classList.contains("revealed")){
+        el.classList.add("revealed"); return;
+      }
+      state.kw[i]=!state.kw[i]; save(state); renderKw(); updateProgress();
+    };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); act();} });
+    box.appendChild(el);
+  });
+}
+
+function renderFinal(){
+  const box = $("#finalList"); box.innerHTML="";
+  finalItems.forEach((t,i)=>{
+    const done = !!state.final[i];
+    const el = document.createElement("div");
+    el.className = "cl-item" + (done?" done":"");
+    el.tabIndex = 0;
+    el.innerHTML = `<div class="cl-box">✓</div><div class="cl-text">${t}</div>`;
+    const act = ()=>{ state.final[i]=!state.final[i]; save(state); renderFinal(); };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); act();} });
+    box.appendChild(el);
+  });
+}
+
+/* ---------- 진도 ---------- */
+function updateProgress(){
+  const total = hooks.length + verses.length + bridges.length + keywords.length; // 28
+  let done = 0;
+  hooks.forEach(h=>{ if(state.hooks[h.n]) done++; });
+  verses.forEach((_,i)=>{ if(state.verses[i]) done++; });
+  bridges.forEach((_,i)=>{ if(state.bridges[i]) done++; });
+  keywords.forEach((_,i)=>{ if(state.kw[i]) done++; });
+  const pct = Math.round(done/total*100);
+  $("#pctNum").textContent = pct;
+  const C = 2*Math.PI*27;
+  $("#ringFill").style.strokeDashoffset = C*(1-done/total);
+  $("#progSub").textContent = `${done} / ${total} 항목 완료`;
+  const msg = pct===0?"시작해 볼까요" : pct<35?"뼈대를 세우는 중" : pct<70?"사슬이 이어지는 중"
+    : pct<100?"거의 다 외웠습니다" : "강단에 설 준비 완료 🕊";
+  $("#progBig").textContent = msg;
+}
+
+/* ---------- 탭 ---------- */
+$("#tabs").addEventListener("click", e=>{
+  const t = e.target.closest(".tab"); if(!t) return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("show"));
+  t.classList.add("active");
+  $("#panel-"+t.dataset.tab).classList.add("show");
+});
+
+/* ---------- 테스트 모드 (갈고리 / 키워드 공용 body 플래그) ---------- */
+function syncTestMode(){
+  const on = $("#hookTest").checked || $("#kwTest").checked;
+  document.body.classList.toggle("testmode", on);
+  if(!on) document.querySelectorAll(".revealed").forEach(x=>x.classList.remove("revealed"));
+}
+$("#hookTest").addEventListener("change", ()=>{ $("#kwTest").checked = $("#hookTest").checked; syncTestMode(); });
+$("#kwTest").addEventListener("change", ()=>{ $("#hookTest").checked = $("#kwTest").checked; syncTestMode(); });
+
+/* ---------- 구절 전체 가리기 ---------- */
+$("#hideAll").addEventListener("click", function(){
+  const hide = this.textContent === "전체 가리기";
+  document.querySelectorAll(".verse").forEach(v=>{
+    v.classList.toggle("hidden-text", hide);
+    const tg = v.querySelector(".toggle"); if(tg) tg.textContent = hide ? "펴기" : "가리기";
+  });
+  this.textContent = hide ? "전체 펴기" : "전체 가리기";
+});
+
+/* ---------- 리허설 타이머 ---------- */
+let tInt=null, tSec=0;
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function showBest(){ $("#bestTime").textContent = state.best!=null ? "최고 기록 "+fmt(state.best) : "최고 기록 —"; }
+$("#tStart").addEventListener("click", function(){
+  if(tInt){ // 정지 → 기록 비교
+    clearInterval(tInt); tInt=null; this.textContent="시작"; this.classList.add("primary");
+    if(tSec>0 && (state.best==null || tSec<state.best)){ state.best=tSec; save(state); showBest(); }
+  } else {
+    tInt=setInterval(()=>{ tSec++; $("#timer").textContent=fmt(tSec); },1000);
+    this.textContent="정지"; this.classList.remove("primary");
+  }
+});
+$("#tReset").addEventListener("click", ()=>{
+  clearInterval(tInt); tInt=null; tSec=0; $("#timer").textContent="00:00";
+  $("#tStart").textContent="시작"; $("#tStart").classList.add("primary");
+});
+
+/* ---------- 초기화 ---------- */
+$("#resetBtn").addEventListener("click", ()=>{
+  if(confirm("모든 진도와 기록을 지울까요? 되돌릴 수 없습니다.")){
+    state = {hooks:{},verses:{},bridges:{},kw:{},final:{},best:null};
+    save(state); renderHooks(); renderVerses(); renderBridges(); renderKw(); renderFinal();
+    updateProgress(); showBest();
+  }
+});
+
+/* ---------- 시작 ---------- */
+renderHooks(); renderVerses(); renderBridges(); renderKw(); renderFinal();
+updateProgress(); showBest();
+</script>
+</body>
+</html>
